@@ -93,6 +93,10 @@ const Tasks = () => {
   const openModal = (job, action) => {
     setModalError('');
     setModal({ job, action });
+    // Re-send start code to client so they have it ready
+    if (action === 'in-progress') {
+      axios.post(`/api/jobs/${job._id}/resend-start-code`).catch(() => {});
+    }
   };
 
   const closeModal = () => {

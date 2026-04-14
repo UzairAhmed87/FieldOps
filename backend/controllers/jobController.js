@@ -109,6 +109,26 @@ exports.assignJob = async (req, res) => {
   }
 };
 
+exports.resendStartCode = async (req, res) => {
+  try {
+    const job = await Job.findById(req.params.id).populate('client', 'name');
+    if (!job) return res.status(404).json({ message: 'Job not found' });
+    if (!job.startCode) return res.status(400).json({ message: 'No start code found for this job.' });
+
+    const clientId = job.client._id || job.client;
+    await Notification.create({
+      recipient: clientId,
+      title: 'Technician On The Way — Start Code Reminder',
+      message: `The technician is arriving for "${job.title}". Your job start code is: ${job.startCode}. Share this with the technician when they arrive.`,
+      type: 'job_code'
+    });
+
+    res.json({ message: 'Start code resent to client.' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 exports.updateJobStatus = async (req, res) => {
   try {
     const { status, code, note } = req.body;
