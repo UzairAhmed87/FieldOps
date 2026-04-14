@@ -94,7 +94,7 @@ fieldops/
         │   ├── Auth.jsx             # Login / register page
         │   ├── CalendarPage.jsx     # Calendar view of scheduled jobs
         │   ├── Categories.jsx       # Admin: manage service categories
-        │   ├── ClientOverview.jsx   # Admin: per-client job overview
+        │   ├── ClientOverview.jsx   # Client: personalised job dashboard
         │   ├── Dashboard.jsx        # Role router → correct dashboard
         │   ├── History.jsx          # Technician: completed job history
         │   ├── Jobs.jsx             # Admin: full job management
@@ -112,7 +112,7 @@ fieldops/
 
 ### Token Strategy
 - `accessToken` (15 min) — sent as `Authorization: Bearer <token>` on every request
-- `refreshToken` (7 days) — stored in MongoDB, used to rotate access tokens
+- `refreshToken` (7 days) — stored in MongoDB, used to rotate access tokens via `REFRESH_TOKEN_SECRET`
 
 ### Roles
 | Role        | Access                                                                 |
@@ -141,8 +141,8 @@ pending → assigned → in-progress → completed
 4. On success, a 6-digit `endCode` is generated and sent to the client.
 5. Technician clicks **Complete Job**, enters the end code → job moves to `completed`, both codes are cleared from the document.
 
-### Geofencing
-The `geofence` middleware checks that the technician's submitted coordinates are within **100 metres** of the job's stored GeoJSON location before allowing status transitions.
+### Geofencing (Middleware Ready — Not Yet Wired)
+A `geofence.js` middleware exists and implements the Haversine formula to check whether the technician's coordinates are within **100 metres** of the job site. The middleware is **not currently applied to any route** — wiring it to the `PATCH /api/jobs/:id/status` route is a planned next step.
 
 ---
 

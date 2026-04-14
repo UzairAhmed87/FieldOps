@@ -6,7 +6,7 @@ import {
   Search, AlertCircle, ChevronDown, 
   Settings, Menu, X, KeyRound
 } from 'lucide-react';
-import axios from 'axios';
+import { getNotifications, markAsRead as markNotifRead, markAllRead as markAllNotifsRead } from '../../api/notificationService';
 
 const Header = () => {
   const { user, logout } = useAuth();
@@ -25,7 +25,7 @@ const Header = () => {
 
   const fetchNotifs = async () => {
     try {
-      const { data } = await axios.get('/api/notifications');
+      const data = await getNotifications();
       setNotifications(data);
       setUnreadCount(data.filter(n => !n.read).length);
     } catch (err) {
@@ -35,16 +35,16 @@ const Header = () => {
 
   const markAsRead = async (id) => {
     try {
-      await axios.patch(`/api/notifications/${id}/read`);
+      await markNotifRead(id);
       fetchNotifs();
     } catch (err) {
       console.error('Failed to mark as read');
     }
   };
 
-  const markAllRead = async () => {
+  const handleMarkAllRead = async () => {
     try {
-      await axios.patch('/api/notifications/read-all');
+      await markAllNotifsRead();
       fetchNotifs();
     } catch (err) {
       console.error('Failed to mark all as read');
@@ -96,7 +96,7 @@ const Header = () => {
                   <span>Notifications</span>
                   {unreadCount > 0 && (
                     <button 
-                      onClick={markAllRead}
+                      onClick={handleMarkAllRead}
                       className="text-[10px] text-primary hover:underline font-bold"
                     >
                       Mark all as read

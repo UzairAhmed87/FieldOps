@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getCategories, createCategory, updateCategory as updateCatApi, deleteCategory } from '../api/categoryService';
 import { 
   Plus, Layers, Edit2, Trash2, Loader2, X
 } from 'lucide-react';
@@ -7,6 +7,8 @@ import {
 const Categories = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -14,13 +16,14 @@ const Categories = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [page]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/categories');
-      setCategories(data);
+      const res = await getCategories({ limit: 12, page });
+      setCategories(res.data || []);
+      setTotalPages(res.totalPages || 1);
     } catch (err) {
       console.error('Fetch error', err);
     } finally {
@@ -33,7 +36,7 @@ const Categories = () => {
     setSubmitting(true);
     setActionError('');
     try {
-      await axios.post('/api/categories', { 
+      await createCategory({ 
         name: e.target.name.value, 
         description: e.target.description.value 
       });
@@ -51,7 +54,7 @@ const Categories = () => {
     setSubmitting(true);
     setActionError('');
     try {
-      await axios.put(`/api/categories/${editingItem.data._id}`, { 
+      await updateCatApi(editingItem.data._id, { 
         name: e.target.name.value, 
         description: e.target.description.value 
       });
@@ -66,7 +69,7 @@ const Categories = () => {
 
   const handleDeleteCategory = async (catId) => {
     if (confirm('Delete category?')) {
-      await axios.delete(`/api/categories/${catId}`);
+      await deleteCategory(catId);
       fetchData();
     }
   };
@@ -115,6 +118,14 @@ const Categories = () => {
           </div>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 pt-4">
+          <button disabled={page === 1} onClick={() => setPage(page-1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Previous</button>
+          <span className="text-sm font-bold text-slate-500">Page {page} of {totalPages}</span>
+          <button disabled={page >= totalPages} onClick={() => setPage(page+1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Next</button>
+        </div>
+      )}
 
       {/* Category Modal (Create/Edit) */}
       {(showModal || editingItem) && (

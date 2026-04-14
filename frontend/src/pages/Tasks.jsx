@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getJobs, updateJobStatus, resendStartCode } from '../api/jobService';
 import {
   Play, CheckCircle2, Navigation,
   Loader2, AlertCircle, Clock, Shield, MapPin, KeyRound, X
@@ -81,8 +81,8 @@ const Tasks = () => {
   const fetchJobs = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/jobs');
-      setJobs(data);
+      const res = await getJobs({ limit: 20 });
+      setJobs(res.data || []);
     } catch {
       setPageError('Failed to load jobs. Please check connectivity.');
     } finally {
@@ -95,7 +95,7 @@ const Tasks = () => {
     setModal({ job, action });
     // Re-send start code to client so they have it ready
     if (action === 'in-progress') {
-      axios.post(`/api/jobs/${job._id}/resend-start-code`).catch(() => {});
+      resendStartCode(job._id).catch(() => {});
     }
   };
 
@@ -108,7 +108,7 @@ const Tasks = () => {
     setSubmitting(true);
     setModalError('');
     try {
-      await axios.patch(`/api/jobs/${modal.job._id}/status`, {
+      await updateJobStatus(modal.job._id, {
         status: modal.action,
         code,
         note: `Status ${modal.action} confirmed via client code.`

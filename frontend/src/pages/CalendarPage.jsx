@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getJobs } from '../api/jobService';
 import CalendarView from '../components/common/CalendarView';
 
 const CalendarPage = () => {
@@ -13,8 +13,8 @@ const CalendarPage = () => {
   const fetchJobs = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/jobs');
-      setJobs(data);
+      const res = await getJobs({ limit: 100 });
+      setJobs(res.data || []);
     } catch (err) {
       console.error('Fetch error', err);
     } finally {

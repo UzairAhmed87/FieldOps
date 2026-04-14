@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getJobs } from '../api/jobService';
 import { 
   CheckCircle2, MapPin, Clock, Loader2, Shield
 } from 'lucide-react';
@@ -16,8 +16,8 @@ const History = () => {
   const fetchJobs = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/jobs');
-      setJobs(data.filter(j => j.status === 'completed'));
+      const res = await getJobs({ status: 'completed', limit: 50 });
+      setJobs(res.data || []);
     } catch (err) {
       console.error('Fetch error', err);
     } finally {

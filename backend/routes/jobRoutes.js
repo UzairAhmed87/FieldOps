@@ -13,11 +13,4 @@ router.patch('/:id/assign', authorize('admin'), assignJob);
 router.patch('/:id/status', authorize('technician', 'admin'), updateJobStatus);
 router.post('/:id/resend-start-code', authorize('technician', 'admin'), resendStartCode);
 
-// Debug: check codes on a job (admin only)
-router.get('/:id/codes', authorize('admin'), async (req, res) => {
-  const Job = require('../models/Job');
-  const job = await Job.findById(req.params.id).select('title status startCode endCode client');
-  res.json(job);
-});
-
 module.exports = router;

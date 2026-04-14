@@ -32,14 +32,10 @@ app.get('/', (req, res) => {
   res.send('FieldOps API is running...');
 });
 
+const errorHandler = require('./middleware/errorHandler');
+
 // Global Error Handler
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({
-    message: err.message || 'Something went wrong on the server',
-    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
-  });
-});
+app.use(errorHandler);
 
 // Database Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/fieldops';

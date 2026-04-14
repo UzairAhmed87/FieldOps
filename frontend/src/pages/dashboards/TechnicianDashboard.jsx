@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { getTechnicianAnalytics } from '../../api/analyticsService';
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -17,8 +17,8 @@ const TechnicianDashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axios.get('/api/analytics/technician')
-      .then(r => setAnalytics(r.data))
+    getTechnicianAnalytics()
+      .then(data => setAnalytics(data))
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);

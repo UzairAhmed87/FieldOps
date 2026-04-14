@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getJobs } from '../api/jobService';
 import { 
   Plus, MapPin, Clock, Calendar, 
   Loader2, X, Navigation, ShieldCheck, Headphones
@@ -17,8 +17,8 @@ const ClientOverview = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/jobs');
-      setJobs(data);
+      const res = await getJobs({ limit: 5 });
+      setJobs(res.data || []);
     } catch (err) {
       console.error('Fetch error');
     } finally {
@@ -108,20 +108,7 @@ const ClientOverview = () => {
              </button>
            </div>
            
-           <div className="card bg-slate-900 text-white border-0 overflow-hidden relative p-8">
-             <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-primary rounded-full blur-3xl opacity-20"></div>
-             <div className="relative z-10">
-               <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-6">Network Health</p>
-               <div className="flex items-center justify-between py-4 border-b border-white/10">
-                 <span className="text-xs font-semibold text-slate-300">Global Infrastructure</span>
-                 <span className="flex items-center gap-2 text-emerald-400 font-bold text-[10px] uppercase tracking-wider bg-emerald-400/10 px-2 py-1 rounded-full"><div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></div> Online</span>
-               </div>
-               <div className="flex items-center justify-between py-4">
-                 <span className="text-xs font-semibold text-slate-300">API Latency</span>
-                 <span className="text-xs font-bold font-mono">24ms</span>
-               </div>
-             </div>
-           </div>
+
         </div>
       </div>
     </div>

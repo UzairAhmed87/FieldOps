@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getJobs, assignJob as assignJobApi } from '../api/jobService';
+import { getTechnicians } from '../api/techService';
 import { 
   Briefcase, Search, Filter, ExternalLink, 
   Check, X, Loader2
@@ -10,22 +11,35 @@ const Jobs = () => {
   const [jobs, setJobs] = useState([]);
   const [technicians, setTechnicians] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [page, searchTerm]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearchTerm(searchInput);
+      if (page !== 1) setPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [jobsRes, techsRes] = await Promise.all([
-        axios.get('/api/jobs'),
-        axios.get('/api/technicians')
+        getJobs({ page, limit: 10, search: searchTerm }),
+        getTechnicians({ limit: 50 })
       ]);
-      setJobs(jobsRes.data);
-      setTechnicians(techsRes.data);
+      setJobs(jobsRes.data || []);
+      setTotalPages(jobsRes.totalPages || 1);
+      setTechnicians(techsRes.data || []);
     } catch (err) {
       console.error('Fetch error', err);
     } finally {
@@ -35,9 +49,7 @@ const Jobs = () => {
 
   const handleAssign = async (techId) => {
     try {
-      await axios.patch(`/api/jobs/${selectedJob._id}/assign`, {
-        technicianId: techId
-      });
+      await assignJobApi(selectedJob._id, { technicianId: techId });
       setShowAssignModal(false);
       setSelectedJob(null);
       fetchData();
@@ -64,7 +76,12 @@ const Jobs = () => {
         <div className="flex items-center gap-3">
            <div className="relative hidden md:block">
              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-             <input className="pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary w-64" placeholder="Search jobs..." />
+             <input 
+               value={searchInput}
+               onChange={e => setSearchInput(e.target.value)}
+               className="pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/10 focus:border-primary w-64" 
+               placeholder="Search jobs..." 
+             />
            </div>
            <button className="btn-secondary px-3"><Filter size={16}/></button>
         </div>
@@ -122,6 +139,14 @@ const Jobs = () => {
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 pt-2">
+          <button disabled={page === 1} onClick={() => setPage(page-1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Previous</button>
+          <span className="text-sm font-bold text-slate-500">Page {page} of {totalPages}</span>
+          <button disabled={page >= totalPages} onClick={() => setPage(page+1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Next</button>
+        </div>
+      )}
 
       {/* Assignment Modal */}
       {showAssignModal && selectedJob && (

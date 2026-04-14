@@ -14,7 +14,7 @@ A full-stack platform for managing field service jobs between clients, technicia
 ```bash
 cd backend
 npm install
-cp .env.example .env   # fill in MONGODB_URI, JWT_SECRET, JWT_REFRESH_SECRET
+cp .env.example .env   # fill in MONGODB_URI, JWT_SECRET, REFRESH_TOKEN_SECRET
 npm run dev            # starts on http://localhost:5000
 ```
 
@@ -55,8 +55,8 @@ Every job transition is verified by a 6-digit code:
 
 This ensures both parties are physically present and in agreement at each transition.
 
-### Geofencing
-Technicians must be within **100 metres** of the job site to start or complete a job. The browser Geolocation API provides coordinates, which are validated server-side.
+### Geofencing (Middleware Ready — Not Yet Wired)
+A `geofence.js` middleware is implemented and calculates distance via the Haversine formula. It is **not yet applied to routes** — wiring it to status transitions is a planned next step.
 
 ### In-App Notifications
 A notification bell in the header polls every 30 seconds. Clients receive OTP codes, technicians receive assignment alerts, and admins receive new request alerts — all without email or SMS.
@@ -105,12 +105,12 @@ fieldops/
 | POST   | `/api/auth/register`                  | Public            | Register a new user                  |
 | POST   | `/api/auth/login`                     | Public            | Login, returns access + refresh tokens |
 | POST   | `/api/auth/refresh`                   | Public            | Rotate access token                  |
-| GET    | `/api/jobs`                           | All               | List jobs (filtered by role)         |
+| GET    | `/api/jobs`                           | All               | List jobs (filtered by role). Returns `{ data, total, page, totalPages }` |
 | POST   | `/api/jobs`                           | Client, Admin     | Create a new job request             |
 | PATCH  | `/api/jobs/:id/assign`                | Admin             | Assign technician + generate start code |
 | PATCH  | `/api/jobs/:id/status`                | Technician, Admin | Update job status with OTP code      |
 | POST   | `/api/jobs/:id/resend-start-code`     | Technician, Admin | Re-send start code to client         |
-| GET    | `/api/categories`                     | All               | List categories                      |
+| GET    | `/api/categories`                     | All               | List categories. Returns `{ data, total, page, totalPages }` |
 | POST   | `/api/categories`                     | Admin             | Create category                      |
 | GET    | `/api/notifications`                  | All               | Get own notifications (latest 20)    |
 | PATCH  | `/api/notifications/read-all`         | All               | Mark all notifications as read       |
@@ -118,7 +118,7 @@ fieldops/
 | GET    | `/api/analytics`                      | Admin             | Platform-wide analytics              |
 | GET    | `/api/analytics/technician`           | Technician        | Personal job analytics               |
 | GET    | `/api/analytics/client`               | Client            | Personal request analytics           |
-| GET    | `/api/technicians`                    | Admin             | List all technicians                 |
+| GET    | `/api/technicians`                    | Admin             | List technicians. Returns `{ data, total, page, totalPages }` |
 
 ---
 
@@ -128,7 +128,7 @@ fieldops/
 # backend/.env
 MONGODB_URI=mongodb://localhost:27017/fieldops
 JWT_SECRET=your_access_token_secret
-JWT_REFRESH_SECRET=your_refresh_token_secret
+REFRESH_TOKEN_SECRET=your_refresh_token_secret
 PORT=5000
 ```
 
@@ -153,3 +153,4 @@ PORT=5000
 - Before/after photo uploads by technicians
 - Date-range filtering on analytics
 - Invite-link technician onboarding
+- Wire `geofence.js` middleware to status transition routes

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getTechnicians, onboardTechnician, updateTechnician as updateTechApi } from '../api/techService';
+import { getCategories } from '../api/categoryService';
 import { 
   Users, UserPlus, Edit2, Loader2, X
 } from 'lucide-react';
@@ -8,6 +9,8 @@ const Technicians = () => {
   const [technicians, setTechnicians] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -15,17 +18,18 @@ const Technicians = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [page]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
       const [techsRes, catsRes] = await Promise.all([
-        axios.get('/api/technicians'),
-        axios.get('/api/categories')
+        getTechnicians({ page, limit: 9 }),
+        getCategories({ limit: 50 })
       ]);
-      setTechnicians(techsRes.data);
-      setCategories(catsRes.data);
+      setTechnicians(techsRes.data || []);
+      setTotalPages(techsRes.totalPages || 1);
+      setCategories(catsRes.data || []);
     } catch (err) {
       console.error('Fetch error', err);
     } finally {
@@ -39,7 +43,7 @@ const Technicians = () => {
     setActionError('');
     const skills = Array.from(e.target.skills.selectedOptions).map(o => o.value);
     try {
-      await axios.post('/api/technicians/onboard', {
+      await onboardTechnician({
         name: e.target.name.value,
         email: e.target.email.value,
         password: e.target.password.value,
@@ -60,7 +64,7 @@ const Technicians = () => {
     setActionError('');
     const skills = Array.from(e.target.skills.selectedOptions).map(o => o.value);
     try {
-      await axios.put(`/api/technicians/${editingItem.data._id}`, {
+      await updateTechApi(editingItem.data._id, {
         name: e.target.name.value,
         email: e.target.email.value,
         skills
@@ -117,6 +121,14 @@ const Technicians = () => {
           </div>
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex justify-center items-center gap-4 pt-4">
+          <button disabled={page === 1} onClick={() => setPage(page-1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Previous</button>
+          <span className="text-sm font-bold text-slate-500">Page {page} of {totalPages}</span>
+          <button disabled={page >= totalPages} onClick={() => setPage(page+1)} className="btn-secondary px-4 py-2 text-sm rounded-lg hover:bg-slate-100 disabled:opacity-50">Next</button>
+        </div>
+      )}
 
       {/* Technician Modal (Create/Edit) */}
       {(showModal || editingItem) && (
